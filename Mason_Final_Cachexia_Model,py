@@ -634,6 +634,10 @@ print(adaptive_table[["Week", "Chosen_action"]].to_string(index=False))
 print("\nAdaptive week-24 mean:", adaptive_stats["week24_mean"])
 
 adaptive_table.to_csv("adaptive_policy_results.csv", index=False)
+# Representative risks shown in the revised paper, drawn directly from the full policy table.
+adaptive_table.loc[adaptive_table["Week"].isin([1, 6, 9, 17, 24])].to_csv(
+    "adaptive_risk_representative.csv", index=False
+)
 
 # ============================================================
 # 7. FIGURES
@@ -678,7 +682,7 @@ for ax, state in zip(axes, ["Earlier", "Advanced"]):
         ax.plot(x, mean, label=strategy)
         ax.fill_between(x, p10, p90, alpha=0.10)
 
-    ax.set_title(state)
+    ax.set_title(f"(A) {state}" if state == "Earlier" else f"(B) {state}")
     ax.set_xlabel("Week")
 
 axes[0].set_ylabel("Muscle mass (arbitrary units)")
@@ -717,7 +721,7 @@ plt.bar(
     label="Constant inflammation",
 )
 plt.xticks(index, windows)
-plt.ylabel("Additional week-24 muscle mass vs no intervention")
+plt.ylabel("Additional mean week-24 muscle mass (arbitrary units)")
 plt.title("Equal-Duration Intervention Timing")
 plt.legend()
 plt.tight_layout()
@@ -795,68 +799,3 @@ print("\nAdaptive selected actions:")
 print(adaptive_table["Chosen_action"].value_counts())
 
 print("\nDONE.")
-
-# ============================================================
-# Results
-# ============================================================
-[calibration_results.xls](https://github.com/user-attachments/files/34400710/calibration_results.xls)
-State,Target_4week_pct,Model_4week_pct,Absolute_error
-Earlier,-0.29,-0.3190803578480469,0.02908035784804691
-Advanced,-3.7,-3.677259596248536,0.022740403751464022
-
-[fixed_strategy_results.xls](https://github.com/user-attachments/files/34400971/fixed_strategy_results.xls)
-State,Strategy,week24_mean,week24_p10,week24_p90,pct_change
-Earlier,Baseline,97.84144206654818,95.89979950029466,99.99753117580488,-2.1585579334518057
-Earlier,Protein,103.44758717631399,100.58545800157117,106.56420842025402,3.4475871763139825
-Earlier,Exercise,106.3452386933945,103.2758167931941,109.56595291742961,6.3452386933945135
-Earlier,Protein + Exercise,111.95138380316031,108.49335921050081,115.96539134165667,11.951383803160297
-Advanced,Baseline,62.82121195943484,57.528709540281454,67.75361607842864,-37.17878804056515
-Advanced,Protein,65.1513722254888,60.01291302869702,70.2690751401644,-34.84862777451121
-Advanced,Exercise,66.35577154964902,60.980610042596666,71.52634687905955,-33.64422845035099
-Advanced,Protein + Exercise,68.68593181570296,63.429132228374506,73.93592471622465,-31.31406818429705
-
-[timing_results.xls](https://github.com/user-attachments/files/34400976/timing_results.xls)Inflammation,Window,Final_muscle,Benefit_vs_no_intervention
-Progressive,Weeks 1-8,65.37614514961065,2.5549331901758094
-Progressive,Weeks 9-16,64.67516406887903,1.8539521094441866
-Progressive,Weeks 17-24,64.27704651608299,1.4558345566481492
-Constant at 1.8,Weeks 1-8,80.52627800435204,2.5564062597602515
-Constant at 1.8,Weeks 9-16,80.52905449350006,2.5591827489082704
-Constant at 1.8,Weeks 17-24,80.53183400180976,2.5619622572179708
-
-[sensitivity_results.xls](https://github.com/user-attachments/files/34400983/sensitivity_results.xls)
-
-[adaptive_policy_results.xls](https://github.com/user-attachments/files/34400984/adaptive_policy_results.xls)
-Week,Chosen_action,None_risk,None_expected_M,Exercise_risk,Exercise_expected_M,Protein_risk,Protein_expected_M,Both_risk,Both_expected_M
-1,Both,1.0,96.32331100985856,0.9725,97.09554356717476,1.0,96.83240720851602,0.79,97.60463976583222
-2,Both,1.0,95.72467513212214,0.9725,96.49690768943836,1.0,96.2337713307796,0.79,97.0060038880958
-3,Both,1.0,95.12612090440234,0.9725,95.89835346171854,1.0,95.6352171030598,0.795,96.407449660376
-4,Both,1.0,94.52764831554897,0.9725,95.29988087286517,1.0,95.03674451420643,0.8,95.80897707152263
-5,Both,1.0,93.92925735441345,0.9725,94.70148991172965,1.0,94.43835355307093,0.805,95.21058611038713
-6,Both,1.0,92.69377430943638,1.0,93.41284689464999,1.0,93.16782463451254,0.9825,93.88689721972617
-7,Both,1.0,91.45848192347428,1.0,92.12440765121484,1.0,91.89749503643172,1.0,92.56342076417229
-8,Both,1.0,90.22338016604189,1.0,90.8361721487279,1.0,90.62736472688077,1.0,91.2401567095668
-9,Both,1.0,88.98846900665885,1.0,89.54814035449817,1.0,89.35743367391714,1.0,89.91710502175647
-10,Both,1.0,87.66562965149602,1.0,88.22530099933536,1.0,88.03459431875432,1.0,88.59426566659364
-11,Both,1.0,86.34300259483851,1.0,86.90267394267784,1.0,86.7119672620968,1.0,87.27163860993613
-12,Both,1.0,85.02058780254961,1.0,85.58025915038894,1.0,85.38955246980791,1.0,85.94922381764722
-13,Both,1.0,83.69838524049815,1.0,84.25805658833748,1.0,84.06734990775644,1.0,84.62702125559575
-14,Both,1.0,81.75459569811673,1.0,82.28405165127543,1.0,82.1036407705799,1.0,82.6330967237386
-15,Both,1.0,79.81115960923493,1.0,80.3104090704969,1.0,80.14029096748544,1.0,80.63954042874741
-16,Both,1.0,77.86807690853156,1.0,78.33712877895921,1.0,78.17730043201296,1.0,78.6463523024406
-17,Both,1.0,75.92534753069755,1.0,76.3642107096322,1.0,76.21466909771462,1.0,76.65353227664926
-18,Both,1.0,73.93289553726541,1.0,74.37175871620005,1.0,74.22221710428248,1.0,74.6610802832171
-19,Both,1.0,71.94081150804884,1.0,72.37967468698348,1.0,72.2301330750659,1.0,72.66899625400055
-20,Both,1.0,69.9490953749169,1.0,70.38795855385153,1.0,70.23841694193396,1.0,70.67728012086859
-21,Both,1.0,67.95774706975124,1.0,68.39661024868589,1.0,68.2470686367683,1.0,68.68593181570296
-22,Both,1.0,68.13974309066288,1.0,68.46892069050625,1.0,68.35675421585957,1.0,68.68593181570296
-23,Both,1.0,68.32177255118528,1.0,68.54124443064784,1.0,68.46645993624038,1.0,68.68593181570296
-24,Both,1.0,68.5038354574783,0.99,68.61358147156261,0.9975,68.57618580161865,0.9625,68.68593181570296
-
-# Figures
-<img width="2400" height="1500" alt="figure2_baseline_trajectories" src="https://github.com/user-attachments/assets/8d2090f4-71f2-4065-b3da-40d8fce4c39d" />
-
-<img width="3600" height="1500" alt="figure3_fixed_strategies" src="https://github.com/user-attachments/assets/1769ecc3-9ef1-4d6f-a510-83787cb28ad3" />
-
-<img width="2400" height="1500" alt="figure4_timing_control" src="https://github.com/user-attachments/assets/b77ba8cd-3d2e-46c0-96d1-332fcc6ec0b5" />
-
-<img width="2400" height="1500" alt="figure5_adaptive_policy" src="https://github.com/user-attachments/assets/0259e961-f19c-4c94-993e-01350fa85792" />
